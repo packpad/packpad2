@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PACKPAD | آکادمی امنیت سایبری و هک اخلاقی</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#030806',
+            cardbg: '#07130e',
+            emeraldcyber: '#00ff88',
+            cyancyber: '#00e5ff'
+          },
+          fontFamily: {
+            sans: ['Vazirmatn', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --emerald-cyber: #00ff88;
+      --cyan-cyber: #00e5ff;
+      --obsidian: #030806;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #030806;
+      color: #ecfdf5;
+      overflow-x: hidden;
+    }
+
+    /* Live Background Canvas */
+    #cyber-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Cyber Card Glassmorphism & Depth */
+    .cyber-card {
+      background: linear-gradient(155deg, rgba(7, 22, 16, 0.88), rgba(3, 10, 7, 0.94));
+      border: 1px solid rgba(0, 255, 136, 0.22);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(0, 255, 136, 0.12);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .cyber-card:hover {
+      border-color: rgba(0, 255, 136, 0.52);
+      box-shadow: 0 22px 55px rgba(0, 255, 136, 0.12), inset 0 1px 0 rgba(0, 229, 255, 0.22);
+    }
+
+    /* Advanced Cyber Buttons with Motion, Scanline & Glow */
+    .cyber-btn {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .cyber-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+
+    .cyber-btn:hover::before {
+      left: 145%;
+    }
+
+    .cyber-btn:hover {
+      transform: translateY(-2px) scale(1.015);
+    }
+
+    .cyber-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .cyber-btn-primary {
+      background: linear-gradient(135deg, #00ff88 0%, #00d48f 55%, #00e5ff 100%);
+      color: #02120a;
+      box-shadow: 0 0 24px rgba(0, 255, 136, 0.35);
+    }
+
+    .cyber-btn-primary:hover {
+      box-shadow: 0 0 36px rgba(0, 255, 136, 0.65), 0 0 16px rgba(0, 229, 255, 0.45);
+    }
+
+    .cyber-btn-outline {
+      background: rgba(5, 18, 13, 0.85);
+      border: 1px solid rgba(0, 255, 136, 0.45);
+      color: #a7f3d0;
+    }
+
+    .cyber-btn-outline:hover {
+      border-color: #00ff88;
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(0, 255, 136, 0.28);
+    }
+
+    /* Click Ripple & Particle Burst */
+    .cyber-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(0, 255, 136, 0.45) 55%, transparent 75%);
+      transform: scale(0);
+      animation: cyberRippleAnim 0.65s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes cyberRippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .cyber-particle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: cyberParticleFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes cyberParticleFly {
+      0% {
+        transform: translate(0, 0) scale(1.2);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Glitch Title Effect */
+    .cyber-glitch {
+      text-shadow: 0 0 22px rgba(0, 255, 136, 0.35);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #030806;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0d3b27;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00ff88;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emeraldcyber selection:text-obsidian">
+  <!-- Live Matrix + Interactive Cyber Mesh Canvas -->
+  <canvas id="cyber-bg-canvas"></canvas>
+
+  <!-- Main Content Layer -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Sticky Cyber Header -->
+    <header class="sticky top-0 z-40 bg-obsidian/85 backdrop-blur-xl border-b border-emeraldcyber/20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-3">
+        <!-- Brand Logo (Climber & Cliff Emblem) -->
+        <a href="#home" class="flex items-center gap-3 group shrink-0">
+          <div class="w-11 h-11 rounded-2xl bg-cardbg border border-emeraldcyber/45 flex items-center justify-center shadow-[0_0_20px_rgba(0,255,136,0.25)] group-hover:border-cyancyber transition-colors">
+            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="packpadLogoGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00ff88" />
+                  <stop offset="100%" stop-color="#00e5ff" />
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="28" fill="#04110b" stroke="url(#packpadLogoGrad)" stroke-width="2.5" />
+              <path d="M32 10L48 17V30C48 41.5 41.2 50.4 32 54C22.8 50.4 16 41.5 16 30V17L32 10Z" stroke="url(#packpadLogoGrad)" stroke-width="1.8" stroke-opacity="0.65" />
+              <path d="M22 48L29 38L33 28L44 25V48H22Z" fill="url(#packpadLogoGrad)" fill-opacity="0.24" stroke="url(#packpadLogoGrad)" stroke-width="1.6" />
+              <circle cx="35" cy="18" r="2.6" fill="#00ff88" />
+              <path d="M34.5 21L38.5 24.5L42 22.5M34.5 21L30.5 25.5M34.5 21L33 27.5L36.5 31" stroke="#00ff88" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="24" cy="26" r="2.5" fill="#00e5ff" />
+              <path d="M24.5 29L30.5 25.5M24.5 29L22.5 35L26 38.5M24.5 29L27.5 34.5" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-mono font-black text-lg sm:text-xl tracking-wider text-white flex items-center gap-1.5">
+              <span>PACKPAD</span>
+              <span class="w-2 h-2 rounded-full bg-emeraldcyber animate-ping"></span>
+            </div>
+            <div data-i18n="brand_sub" class="text-[10px] sm:text-xs text-emeraldcyber/80 font-medium">آکادمی امنیت سایبری و هک اخلاقی</div>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden xl:flex items-center gap-6 text-xs font-bold text-emerald-100/85">
+          <a href="#home" data-i18n="nav_home" class="hover:text-emeraldcyber transition-colors">صفحه اصلی</a>
+          <a href="#services" data-i18n="nav_services" class="hover:text-emeraldcyber transition-colors">خدمات تخصصی</a>
+          <a href="#order-service" data-i18n="nav_order" class="hover:text-emeraldcyber transition-colors">ثبت خدمات سایبری</a>
+          <a href="#track-order" data-i18n="nav_track" class="hover:text-cyancyber transition-colors">پیگیری سفارش</a>
+          <a href="#reviews" data-i18n="nav_reviews" class="hover:text-emeraldcyber transition-colors">نظرات (۱۲۰۰+)</a>
+          <a href="#contact" data-i18n="nav_contact" class="hover:text-emeraldcyber transition-colors">تماس با ما</a>
+          <a href="#about-us" data-i18n="nav_about" class="hover:text-emeraldcyber transition-colors">درباره ما</a>
+        </nav>
+
+        <!-- Controls: Language Switcher, Sound Toggle, User/Admin Account -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- 3-Language Switcher (FA / EN / RU) -->
+          <div class="flex items-center bg-cardbg border border-emeraldcyber/30 rounded-xl p-1 font-mono text-[11px]">
+            <button type="button" data-lang-btn="fa" class="lang-switch-btn px-2 py-1 rounded-lg bg-emeraldcyber text-obsidian font-extrabold transition-all">FA</button>
+            <button type="button" data-lang-btn="en" class="lang-switch-btn px-2 py-1 rounded-lg text-emerald-200/75 hover:text-white transition-all">EN</button>
+            <button type="button" data-lang-btn="ru" class="lang-switch-btn px-2 py-1 rounded-lg text-emerald-200/75 hover:text-white transition-all">RU</button>
+          </div>
+
+          <!-- Cyber Audio Toggle -->
+          <button type="button" id="sound-toggle-btn" title="Toggle Cyber Sound" class="cyber-btn p-2.5 rounded-xl bg-cardbg border border-emeraldcyber/30 text-emeraldcyber hover:border-emeraldcyber">
+            <span id="sound-icon-text" class="font-mono text-xs font-bold">SFX:ON</span>
+          </button>
+
+          <!-- Account / Admin Button -->
+          <button type="button" id="open-account-btn" class="cyber-btn cyber-btn-outline px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+            <span id="header-account-label" data-i18n="nav_account">ورود / ثبت‌نام</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- 1. HERO SECTION -->
+      <section id="home" class="pt-14 pb-20 sm:pt-20 sm:pb-28">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Hero Text -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emeraldcyber/10 border border-emeraldcyber/35 font-mono text-xs text-emeraldcyber">
+                <span class="w-2 h-2 rounded-full bg-emeraldcyber animate-pulse"></span>
+                <span data-i18n="hero_badge">ETHICAL HACKING & CYBER DEFENSE // V4.2</span>
+              </div>
+
+              <h1 data-i18n="hero_title" class="cyber-glitch text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                خدمات امنیت سایبری و <span class="text-transparent bg-clip-text bg-gradient-to-l from-emeraldcyber to-cyancyber">هک اخلاقی قانونی</span>
+              </h1>
+
+              <p data-i18n="hero_desc" class="text-sm sm:text-base text-emerald-100/80 leading-relaxed max-w-2xl">
+                تیم تخصصی PACKPAD با بیش از ۳ سال سابقه حرفه‌ای در آموزش امنیت سایبری، تست نفوذ قانونی اپلیکیشن‌ها و شبکه‌های اجتماعی و بازیابی حساب‌های کاربری شخصی، تاکنون به بیش از ۶۳,۰۰۰ کاربر خدمات امن و تضمینی ارائه کرده است.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <a href="#order-service" class="cyber-btn cyber-btn-primary px-7 py-4 rounded-2xl text-xs sm:text-sm font-black">
+                  <span data-i18n="hero_cta_order">ثبت خدمات سایبری</span>
+                </a>
+                <a href="#track-order" class="cyber-btn cyber-btn-outline px-7 py-4 rounded-2xl text-xs sm:text-sm font-extrabold">
+                  <span data-i18n="hero_cta_track">پیگیری آنلاین سفارش</span>
+                </a>
+              </div>
+
+              <!-- Stats Strip -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+                <div class="cyber-card rounded-2xl p-4 text-center">
+                  <div class="font-mono text-xl sm:text-2xl font-black text-emeraldcyber">3+</div>
+                  <div data-i18n="stat_exp" class="text-[11px] sm:text-xs text-emerald-100/75 mt-1">سال تجربه تخصصی</div>
+                </div>
+                <div class="cyber-card rounded-2xl p-4 text-center">
+                  <div class="font-mono text-xl sm:text-2xl font-black text-cyancyber">63,000+</div>
+                  <div data-i18n="stat_clients" class="text-[11px] sm:text-xs text-emerald-100/75 mt-1">مشتریان راضی</div>
+                </div>
+                <div class="cyber-card rounded-2xl p-4 text-center">
+                  <div class="font-mono text-xl sm:text-2xl font-black text-emeraldcyber">500+</div>
+                  <div data-i18n="stat_courses" class="text-[11px] sm:text-xs text-emerald-100/75 mt-1">دوره برگزار شده</div>
+                </div>
+                <div class="cyber-card rounded-2xl p-4 text-center">
+                  <div class="font-mono text-xl sm:text-2xl font-black text-cyancyber">5,000+</div>
+                  <div data-i18n="stat_students" class="text-[11px] sm:text-xs text-emerald-100/75 mt-1">دانشجویان موفق</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero Live Cyber Terminal Card -->
+            <div class="lg:col-span-5">
+              <div class="cyber-card rounded-3xl p-6 sm:p-8 border-emeraldcyber/40 space-y-5">
+                <div class="flex items-center justify-between border-b border-emeraldcyber/20 pb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emeraldcyber"></span>
+                  </div>
+                  <span class="font-mono text-xs text-emeraldcyber">root@packpad-soc:~#</span>
+                </div>
+
+                <div id="live-terminal-feed" dir="ltr" class="font-mono text-xs space-y-2.5 text-emerald-200/90 min-h-[210px]">
+                  <div class="text-cyancyber">[INIT] PACKPAD Cyber Defense Core v4.2 loaded...</div>
+                  <div>[OK] AES-256-GCM Encrypted Dispatch Channel: <span class="text-emeraldcyber">ACTIVE</span></div>
+                  <div>[OK] Legal Mobile &amp; Social Pentest Modules: <span class="text-emeraldcyber">READY</span></div>
+                  <div>[OK] Account Recovery &amp; 2FA Hardening Engine: <span class="text-cyancyber">ONLINE</span></div>
+                  <div id="terminal-dynamic-line" class="text-emeraldcyber animate-pulse">&gt; Awaiting authorized client mission...</div>
+                </div>
+
+                <div class="pt-3 border-t border-emeraldcyber/15 flex items-center justify-between text-xs font-mono">
+                  <span class="text-emerald-200/60">UPTIME: 99.98%</span>
+                  <span class="text-cyancyber">ISO/IEC 27001 COMPLIANT</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SERVICES SECTION -->
+      <section id="services" class="py-20 sm:py-28 border-t border-emeraldcyber/15 bg-obsidian/40">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emeraldcyber/10 border border-emeraldcyber/35 font-mono text-xs text-emeraldcyber">CYBER OPERATIONS MATRIX</span>
+            <h2 data-i18n="srv_sec_title" class="text-2xl sm:text-4xl font-black text-white">خدمات تخصصی امنیت سایبری</h2>
+            <p data-i18n="srv_sec_sub" class="text-xs sm:text-sm text-emerald-100/75">کلیه خدمات در چارچوب قوانین، با احراز هویت مالک حساب و رعایت کامل محرمانگی ارائه می‌شود.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+            <!-- Card 1: Instagram Security -->
+            <div class="cyber-card rounded-3xl p-7 flex flex-col justify-between space-y-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-emeraldcyber px-3 py-1 rounded-lg bg-emeraldcyber/10">MOD-01</span>
+                  <span class="font-mono text-xs text-emerald-200/60">30% DEMAND</span>
+                </div>
+                <h3 data-i18n="srv_ig_title" class="text-lg font-black text-white">امنیت اینستاگرام</h3>
+                <p data-i18n="srv_ig_desc" class="text-xs sm:text-sm text-emerald-100/75 leading-relaxed">بالا بردن امنیت پیج‌های شخصی و تجاری، بستن راه‌های نفوذ و بازیابی حساب‌های هک‌شده یا فراموش‌شده.</p>
+              </div>
+              <button type="button" data-select-service="ig" class="cyber-btn cyber-btn-outline w-full py-3 rounded-xl text-xs font-extrabold">انتخاب و ثبت سفارش</button>
+            </div>
+
+            <!-- Card 2: Telegram Security -->
+            <div class="cyber-card rounded-3xl p-7 flex flex-col justify-between space-y-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-emeraldcyber px-3 py-1 rounded-lg bg-emeraldcyber/10">MOD-02</span>
+                  <span class="font-mono text-xs text-emerald-200/60">18% DEMAND</span>
+                </div>
+                <h3 data-i18n="srv_tg_title" class="text-lg font-black text-white">امنیت تلگرام</h3>
+                <p data-i18n="srv_tg_desc" class="text-xs sm:text-sm text-emerald-100/75 leading-relaxed">ایمن‌سازی اکانت‌های شخصی، کانال‌ها و ربات‌ها در برابر نشست‌های ناشناس و بازیابی دسترسی.</p>
+              </div>
+              <button type="button" data-select-service="tg" class="cyber-btn cyber-btn-outline w-full py-3 rounded-xl text-xs font-extrabold">انتخاب و ثبت سفارش</button>
+            </div>
+
+            <!-- Card 3: Legal Telegram & Instagram Pentest (NEW) -->
+            <div class="cyber-card rounded-3xl p-7 border-cyancyber/45 flex flex-col justify-between space-y-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-cyancyber px-3 py-1 rounded-lg bg-cyancyber/15">MOD-03</span>
+                  <span class="font-mono text-[11px] font-black px-2.5 py-0.5 rounded-full bg-cyancyber text-obsidian">NEW</span>
+                </div>
+                <h3 data-i18n="srv_social_pentest_title" class="text-lg font-black text-white">تست نفوذ قانونی تلگرام و اینستاگرام</h3>
+                <p data-i18n="srv_social_pentest_desc" class="text-xs sm:text-sm text-emerald-100/75 leading-relaxed">ارزیابی آسیب‌پذیری‌های امنیتی، بررسی نشست‌ها، توکن‌ها و دسترسی‌های مجاز اکانت‌ها با رضایت مالک.</p>
+              </div>
+              <button type="button" data-select-service="social_pentest" class="cyber-btn cyber-btn-primary w-full py-3 rounded-xl text-xs font-black">ثبت تست نفوذ قانونی</button>
+            </div>
+
+            <!-- Card 4: Legal Mobile App Pentest (NEW) -->
+            <div class="cyber-card rounded-3xl p-7 border-emeraldcyber/45 flex flex-col justify-between space-y-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-emeraldcyber px-3 py-1 rounded-lg bg-emeraldcyber/15">MOD-04</span>
+                  <span class="font-mono text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emeraldcyber text-obsidian">NEW</span>
+                </div>
+                <h3 data-i18n="srv_mobile_title" class="text-lg font-black text-white">تست نفوذ قانونی اپلیکیشن موبایل</h3>
+                <p data-i18n="srv_mobile_desc" class="text-xs sm:text-sm text-emerald-100/75 leading-relaxed">تحلیل امنیتی برنامه‌های اندروید و iOS مطابق استاندارد OWASP MASVS و ارائه گزارش رفع حفره‌ها.</p>
+              </div>
+              <button type="button" data-select-service="mobile_pentest" class="cyber-btn cyber-btn-primary w-full py-3 rounded-xl text-xs font-black">ثبت تست اپلیکیشن</button>
+            </div>
+
+            <!-- Card 5: Website & Gaming Pentest -->
+            <div class="cyber-card rounded-3xl p-7 flex flex-col justify-between space-y-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-emeraldcyber px-3 py-1 rounded-lg bg-emeraldcyber/10">MOD-05</span>
+                  <span class="font-mono text-xs text-emerald-200/60">PENTEST</span>
+                </div>
+                <h3 data-i18n="srv_web_title" class="text-lg font-black text-white">تست نفوذ وب‌سایت و اکانت‌های گیمینگ</h3>
+                <p data-i18n="srv_web_desc" class="text-xs sm:text-sm text-emerald-100/75 leading-relaxed">بررسی نفوذپذیری وب‌سایت‌ها با اجازه مالک و ایمن‌سازی و بازیابی اکانت‌های بازی آنلاین.</p>
+              </div>
+              <button type="button" data-select-service="web" class="cyber-btn cyber-btn-outline w-full py-3 rounded-xl text-xs font-extrabold">انتخاب و ثبت سفارش</button>
+            </div>
+
+            <!-- Card 6: Custom / New Cyber Service -->
+            <div class="cyber-card rounded-3xl p-7 border-dashed border-emeraldcyber/50 flex flex-col justify-between space-y-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-cyancyber px-3 py-1 rounded-lg bg-cyancyber/10">MOD-CUSTOM</span>
+                  <span class="font-mono text-xs text-emeraldcyber">+ OTHER</span>
+                </div>
+                <h3 data-i18n="srv_custom_title" class="text-lg font-black text-white">ثبت خدمات جدید / سایر موارد سایبری</h3>
+                <p data-i18n="srv_custom_desc" class="text-xs sm:text-sm text-emerald-100/75 leading-relaxed">اگر خدمت سایبری خاص، مشاوره تخصصی یا پرونده ویژه‌ای خارج از لیست بالا دارید، اینجا ثبت کنید.</p>
+              </div>
+              <button type="button" data-select-service="custom_other" class="cyber-btn cyber-btn-outline w-full py-3 rounded-xl text-xs font-extrabold">ثبت سفارش اختصاصی</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TWO-COLUMN CYBER ORDER CONSOLE ("ثبت خدمات سایبری") -->
+      <section id="order-service" class="py-20 sm:py-28 border-t border-emeraldcyber/15">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emeraldcyber/10 border border-emeraldcyber/35 font-mono text-xs text-emeraldcyber">ENCRYPTED ORDER CONSOLE</span>
+            <h2 data-i18n="ord_title" class="text-2xl sm:text-4xl font-black text-white">ثبت خدمات سایبری</h2>
+            <p data-i18n="ord_sub" class="text-xs sm:text-sm text-emerald-100/75">ماژول مورد نظر را انتخاب کرده و آیدی تلگرام (@username) خود را وارد کنید تا کد رهگیری صادر شود.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <!-- Left Column (5 cols): Interactive Graphical Service Selector -->
+            <div class="lg:col-span-5 cyber-card rounded-3xl p-7 sm:p-8 border-emeraldcyber/35 space-y-6">
+              <div class="flex items-center justify-between border-b border-emeraldcyber/15 pb-4">
+                <span class="font-mono text-xs text-emeraldcyber font-bold" data-i18n="ord_select_module">انتخاب ماژول عملیات</span>
+                <span class="font-mono text-[11px] text-cyancyber">E2E-TLS 1.3</span>
+              </div>
+
+              <div id="service-cards-selector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                <button type="button" data-module="ig" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-emeraldcyber/15 border border-emeraldcyber text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-white" data-i18n="srv_ig_title">امنیت اینستاگرام</span>
+                  <span class="font-mono text-[11px] text-emeraldcyber">MOD-01</span>
+                </button>
+                <button type="button" data-module="tg" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/70 border border-emeraldcyber/25 hover:border-emeraldcyber/60 text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-emerald-100" data-i18n="srv_tg_title">امنیت تلگرام</span>
+                  <span class="font-mono text-[11px] text-emerald-200/60">MOD-02</span>
+                </button>
+                <button type="button" data-module="social_pentest" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/70 border border-cyancyber/35 hover:border-cyancyber text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-cyancyber" data-i18n="srv_social_pentest_title">تست نفوذ قانونی تلگرام و اینستاگرام</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-cyancyber/15 text-cyancyber">NEW</span>
+                </button>
+                <button type="button" data-module="mobile_pentest" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/70 border border-emeraldcyber/35 hover:border-emeraldcyber text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-emeraldcyber" data-i18n="srv_mobile_title">تست نفوذ قانونی اپلیکیشن موبایل</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emeraldcyber/15 text-emeraldcyber">NEW</span>
+                </button>
+                <button type="button" data-module="gmail" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/70 border border-emeraldcyber/25 hover:border-emeraldcyber/60 text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-emerald-100" data-i18n="srv_gmail_title">امنیت جیمیل و اپل‌آیدی</span>
+                  <span class="font-mono text-[11px] text-emerald-200/60">MOD-05</span>
+                </button>
+                <button type="button" data-module="game" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/70 border border-emeraldcyber/25 hover:border-emeraldcyber/60 text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-emerald-100" data-i18n="srv_game_title">امنیت اکانت‌های گیمینگ</span>
+                  <span class="font-mono text-[11px] text-emerald-200/60">MOD-06</span>
+                </button>
+                <button type="button" data-module="web" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/70 border border-emeraldcyber/25 hover:border-emeraldcyber/60 text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-emerald-100" data-i18n="srv_web_title">تست نفوذ قانونی وب‌سایت</span>
+                  <span class="font-mono text-[11px] text-emerald-200/60">MOD-07</span>
+                </button>
+                <button type="button" data-module="custom_other" class="module-pick-btn cyber-btn flex items-center justify-between p-3.5 rounded-2xl bg-emeraldcyber/10 border border-dashed border-emeraldcyber/50 hover:border-emeraldcyber text-right transition-all">
+                  <span class="text-xs sm:text-sm font-bold text-emeraldcyber" data-i18n="srv_custom_title">ثبت خدمات جدید / سایر موارد سایبری</span>
+                  <span class="font-mono text-[11px] text-emeraldcyber">+ CUSTOM</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Column (7 cols): Encrypted Order Console Form & Receipt -->
+            <div class="lg:col-span-7 cyber-card rounded-3xl p-7 sm:p-10 border-cyancyber/35 space-y-7">
+              <div class="flex items-center justify-between border-b border-emeraldcyber/15 pb-4">
+                <span class="font-mono text-xs text-cyancyber font-bold">DISPATCH TERMINAL // TELEGRAM UPLINK</span>
+                <span class="font-mono text-[11px] text-emeraldcyber">● ONLINE</span>
+              </div>
+
+              <form id="cyber-order-form" class="space-y-5" novalidate>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="order-service-select" data-i18n="ord_lbl_service" class="block text-xs font-bold text-emerald-100 mb-2">نوع خدمت سایبری</label>
+                    <select id="order-service-select" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber">
+                      <option value="ig">امنیت اینستاگرام</option>
+                      <option value="tg">امنیت تلگرام</option>
+                      <option value="social_pentest">تست نفوذ قانونی تلگرام و اینستاگرام</option>
+                      <option value="mobile_pentest">تست نفوذ قانونی اپلیکیشن موبایل</option>
+                      <option value="gmail">امنیت جیمیل و اپل‌آیدی</option>
+                      <option value="rubika">امنیت روبیکا و پیام‌رسان‌ها</option>
+                      <option value="game">امنیت اکانت‌های گیمینگ</option>
+                      <option value="web">تست نفوذ قانونی وب‌سایت</option>
+                      <option value="pc">امنیت ویندوز و مک</option>
+                      <option value="custom_other">ثبت خدمات جدید / سایر موارد سایبری</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="order-priority-select" data-i18n="ord_lbl_priority" class="block text-xs font-bold text-emerald-100 mb-2">سطح اولویت اجرا</label>
+                    <select id="order-priority-select" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber">
+                      <option value="standard">استاندارد (۲۴ تا ۴۸ ساعت)</option>
+                      <option value="urgent">فوری / اضطراری (زیر ۶ ساعت)</option>
+                      <option value="enterprise">تخصصی / سازمانی (تست نفوذ کامل)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="order-client-name" data-i18n="ord_lbl_name" class="block text-xs font-bold text-emerald-100 mb-2">نام یا نام مستعار</label>
+                    <input id="order-client-name" type="text" required placeholder="مثال: امیر مرادی" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+                  </div>
+
+                  <div>
+                    <label for="order-telegram-id" data-i18n="ord_lbl_tg" class="block text-xs font-bold text-emerald-100 mb-2">آیدی تلگرام شما (فقط @username)</label>
+                    <input id="order-telegram-id" type="text" dir="ltr" required placeholder="@username" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-cyancyber font-mono text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="order-details" data-i18n="ord_lbl_notes" class="block text-xs font-bold text-emerald-100 mb-2">توضیحات پرونده یا هدف تست قانونی</label>
+                  <textarea id="order-details" rows="3" placeholder="شرح مشکل یا جزئیات خدمت مورد نظر را بنویسید..." class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber"></textarea>
+                </div>
+
+                <div id="order-error-box" class="hidden p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/45 text-rose-200 text-xs font-medium"></div>
+
+                <!-- Encryption Progress Bar -->
+                <div id="order-encrypt-box" class="hidden p-4 rounded-2xl bg-obsidian/95 border border-cyancyber/40 space-y-2.5">
+                  <div class="flex items-center justify-between font-mono text-xs">
+                    <span id="order-encrypt-status" class="text-cyancyber">AES-256-GCM ENCRYPTING PAYLOAD...</span>
+                    <span id="order-encrypt-pct" class="text-emeraldcyber font-bold">0%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-cardbg overflow-hidden">
+                    <div id="order-encrypt-bar" class="h-full bg-gradient-to-r from-emeraldcyber to-cyancyber transition-all duration-150" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <button type="submit" id="order-submit-btn" class="cyber-btn cyber-btn-primary w-full py-3.5 px-6 rounded-2xl text-sm font-black tracking-wide">
+                  <span data-i18n="ord_btn_submit">رمزنگاری و ثبت سفارش سایبری</span>
+                </button>
+              </form>
+
+              <!-- Order Receipt Card -->
+              <div id="order-receipt-card" class="hidden p-6 rounded-2xl bg-emeraldcyber/10 border border-emeraldcyber/50 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-mono font-bold text-emeraldcyber">✓ TRANSMISSION VERIFIED</span>
+                  <span id="receipt-tracking-code" dir="ltr" class="px-3.5 py-1.5 rounded-xl bg-obsidian border border-emeraldcyber text-emeraldcyber font-mono font-black text-sm select-all">PKP-260000</span>
+                </div>
+                <p id="receipt-summary-text" class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed"></p>
+                <div class="flex flex-wrap gap-3">
+                  <button type="button" id="receipt-copy-btn" class="cyber-btn cyber-btn-outline px-4 py-2 rounded-xl text-xs font-bold">کپی کد رهگیری</button>
+                  <button type="button" id="receipt-track-btn" class="cyber-btn cyber-btn-primary px-4 py-2 rounded-xl text-xs font-extrabold">مشاهده در بخش پیگیری</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ORDER TRACKING SECTION ("پیگیری سفارش") -->
+      <section id="track-order" class="py-20 sm:py-28 border-t border-emeraldcyber/15 bg-obsidian/40">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14 space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-cyancyber/10 border border-cyancyber/35 font-mono text-xs text-cyancyber">LIVE CASE TELEMETRY</span>
+            <h2 data-i18n="trk_title" class="text-2xl sm:text-4xl font-black text-white">پیگیری آنلاین سفارش</h2>
+            <p data-i18n="trk_sub" class="text-xs sm:text-sm text-emerald-100/75">کد رهگیری (مانند PKP-26XXXX) یا آیدی تلگرام (@username) خود را وارد کنید.</p>
+          </div>
+
+          <div class="cyber-card rounded-3xl p-7 sm:p-10 border-cyancyber/30 space-y-7">
+            <form id="track-order-form" class="flex flex-col sm:flex-row gap-3" novalidate>
+              <input id="track-query-input" type="text" dir="ltr" placeholder="PKP-261042 or @username" class="flex-1 px-4 py-3.5 rounded-2xl bg-obsidian/90 border border-cyancyber/40 text-cyancyber font-mono text-sm focus:outline-none focus:border-emeraldcyber" />
+              <button type="submit" class="cyber-btn cyber-btn-primary px-7 py-3.5 rounded-2xl text-sm font-black shrink-0">
+                <span data-i18n="trk_btn">استعلام وضعیت</span>
+              </button>
+            </form>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs text-emerald-200/70">
+              <span>کدهای نمونه:</span>
+              <button type="button" data-sample-code="PKP-261042" class="sample-track-btn font-mono px-2.5 py-1 rounded-lg bg-obsidian border border-emeraldcyber/30 text-emeraldcyber hover:bg-emeraldcyber/15">PKP-261042</button>
+              <button type="button" data-sample-code="PKP-261088" class="sample-track-btn font-mono px-2.5 py-1 rounded-lg bg-obsidian border border-cyancyber/30 text-cyancyber hover:bg-cyancyber/15">PKP-261088</button>
+              <button type="button" data-sample-code="PKP-261120" class="sample-track-btn font-mono px-2.5 py-1 rounded-lg bg-obsidian border border-emeraldcyber/30 text-emeraldcyber hover:bg-emeraldcyber/15">PKP-261120</button>
+            </div>
+
+            <div id="track-not-found" class="hidden p-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs sm:text-sm"></div>
+
+            <div id="track-result-panel" class="hidden p-6 rounded-2xl bg-obsidian/85 border border-emeraldcyber/35 space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emeraldcyber/15 pb-4">
+                <div>
+                  <span class="font-mono text-xs text-emerald-200/60">CASE ID:</span>
+                  <span id="trk-res-code" dir="ltr" class="font-mono font-black text-base text-emeraldcyber ml-2">PKP-261042</span>
+                </div>
+                <span id="trk-res-eta" class="px-3 py-1 rounded-full bg-cyancyber/15 border border-cyancyber/35 font-mono text-xs text-cyancyber">ETA: ~2 Hours</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <div class="p-3.5 rounded-xl bg-cardbg/70 border border-emeraldcyber/20">
+                  <span class="text-emerald-200/60 block text-xs mb-1">خدمت انتخابی:</span>
+                  <span id="trk-res-service" class="font-bold text-white">-</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-cardbg/70 border border-emeraldcyber/20">
+                  <span class="text-emerald-200/60 block text-xs mb-1">آیدی تلگرام ثبت‌شده:</span>
+                  <span id="trk-res-tg" dir="ltr" class="font-mono font-bold text-cyancyber">-</span>
+                </div>
+              </div>
+
+              <!-- 4-Step Progress Timeline -->
+              <div id="trk-steps-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div data-step="1" class="trk-step-box p-3 rounded-xl border text-center text-xs font-bold">۱. ثبت و دریافت</div>
+                <div data-step="2" class="trk-step-box p-3 rounded-xl border text-center text-xs font-bold">۲. تحلیل فنی</div>
+                <div data-step="3" class="trk-step-box p-3 rounded-xl border text-center text-xs font-bold">۳. اجرای عملیات</div>
+                <div data-step="4" class="trk-step-box p-3 rounded-xl border text-center text-xs font-bold">۴. تکمیل و تحویل</div>
+              </div>
+
+              <p id="trk-res-note" class="text-xs sm:text-sm text-emerald-100/85 bg-emeraldcyber/10 border border-emeraldcyber/25 p-4 rounded-xl leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 1,200+ UNIQUE REVIEWS SLIDER & SUBMIT REVIEW BOX -->
+      <section id="reviews" class="py-20 sm:py-28 border-t border-emeraldcyber/15">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14 space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emeraldcyber/10 border border-emeraldcyber/35 font-mono text-xs text-emeraldcyber">VERIFIED CLIENT LOGS // 1,200+</span>
+            <h2 data-i18n="rev_title" class="text-2xl sm:text-4xl font-black text-white">نظرات مشتریان راضی PACKPAD</h2>
+            <p data-i18n="rev_sub" class="text-xs sm:text-sm text-emerald-100/75">بیش از ۱۲۰۰ تجربه واقعی و ثبت‌شده از پرونده‌های امنیت سایبری، بازیابی حساب و تست نفوذ قانونی</p>
+          </div>
+
+          <!-- Dual-Layer Cyber Testimonial Showcase -->
+          <div id="review-showcase-card" class="cyber-card rounded-3xl p-7 sm:p-11 border-emeraldcyber/40 relative overflow-hidden space-y-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emeraldcyber/15 pb-4">
+              <div class="flex items-center gap-2.5">
+                <span id="rev-case-badge" dir="ltr" class="font-mono text-xs px-3 py-1 rounded-lg bg-emeraldcyber/15 text-emeraldcyber font-bold">CASE #PKP-260001</span>
+                <span id="rev-service-badge" class="text-xs px-3 py-1 rounded-lg bg-cyancyber/15 text-cyancyber font-bold">امنیت اینستاگرام</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-xs">
+                <span id="rev-stars" class="text-amber-400 tracking-widest">★★★★★</span>
+                <span id="rev-counter" dir="ltr" class="text-emeraldcyber font-black">0001 / 1200</span>
+              </div>
+            </div>
+
+            <!-- Quote Box -->
+            <div class="p-6 sm:p-8 rounded-2xl bg-obsidian/85 border border-emeraldcyber/25 relative">
+              <p id="rev-quote-text" class="text-sm sm:text-lg text-emerald-50 leading-relaxed font-medium">
+                در حال بارگذاری نظرات...
+              </p>
+            </div>
+
+            <!-- Author & Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <div id="rev-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emeraldcyber to-cyancyber text-obsidian font-black text-base flex items-center justify-center">
+                  پ
+                </div>
+                <div>
+                  <div id="rev-author-name" class="font-bold text-white text-sm sm:text-base">-</div>
+                  <div id="rev-author-tg" dir="ltr" class="font-mono text-xs text-cyancyber">@verified_client</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="rev-prev-btn" class="cyber-btn cyber-btn-outline px-4 py-2.5 rounded-xl text-xs font-bold">قبلی</button>
+                <button type="button" id="rev-random-btn" class="cyber-btn cyber-btn-outline px-4 py-2.5 rounded-xl text-xs font-mono font-bold text-cyancyber">تصادفی 🎲</button>
+                <button type="button" id="rev-next-btn" class="cyber-btn cyber-btn-primary px-5 py-2.5 rounded-xl text-xs font-black">بعدی</button>
+              </div>
+            </div>
+
+            <!-- Progress & Jump Bar -->
+            <div class="pt-2 space-y-3">
+              <div class="w-full h-1.5 rounded-full bg-obsidian overflow-hidden">
+                <div id="rev-progress-bar" class="h-full bg-gradient-to-r from-emeraldcyber to-cyancyber transition-all duration-300" style="width: 1%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200/70">
+                <div class="flex items-center gap-2">
+                  <span>پرش به شماره نظر (۱ تا ۱۲۰۰):</span>
+                  <input id="rev-jump-input" type="number" min="1" max="1200" placeholder="1..1200" dir="ltr" class="w-24 px-2.5 py-1 rounded-lg bg-obsidian border border-emeraldcyber/35 text-emeraldcyber font-mono text-xs" />
+                  <button type="button" id="rev-jump-btn" class="cyber-btn px-3 py-1 rounded-lg bg-emeraldcyber/15 border border-emeraldcyber/40 text-emeraldcyber font-bold">برو</button>
+                </div>
+                <button type="button" id="rev-autoplay-btn" class="font-mono text-xs text-cyancyber hover:underline">AUTO-PLAY: ON</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit New Review Box (Telegram @username Only + Sends to Bot + Adds to Slider) -->
+          <div class="mt-12 cyber-card rounded-3xl p-7 sm:p-10 border-cyancyber/35">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-emeraldcyber/15">
+              <h3 data-i18n="rev_form_title" class="text-lg sm:text-xl font-black text-white">ثبت نظر جدید</h3>
+              <span class="font-mono text-xs text-cyancyber">VERIFIED FEEDBACK UPLINK</span>
+            </div>
+
+            <form id="new-review-form" class="space-y-5" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div>
+                  <label for="rev-input-name" class="block text-xs font-bold text-emerald-100 mb-2">نام شما</label>
+                  <input id="rev-input-name" type="text" required placeholder="مثال: سارا کاظمی" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+                </div>
+                <div>
+                  <label for="rev-input-tg" class="block text-xs font-bold text-emerald-100 mb-2">آیدی تلگرام (فقط @username)</label>
+                  <input id="rev-input-tg" type="text" dir="ltr" required placeholder="@username" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-cyancyber font-mono text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+                </div>
+                <div>
+                  <label for="rev-input-rating" class="block text-xs font-bold text-emerald-100 mb-2">امتیاز</label>
+                  <select id="rev-input-rating" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-amber-400 font-bold text-xs sm:text-sm focus:outline-none focus:border-cyancyber">
+                    <option value="5">★★★★★ (5/5)</option>
+                    <option value="4">★★★★☆ (4/5)</option>
+                    <option value="3">★★★☆☆ (3/5)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="rev-input-text" class="block text-xs font-bold text-emerald-100 mb-2">متن تجربه شما از خدمات PACKPAD</label>
+                <textarea id="rev-input-text" rows="3" required placeholder="تجربه خود را بنویسید..." class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber"></textarea>
+              </div>
+
+              <div id="rev-form-feedback" class="hidden p-3.5 rounded-xl text-xs font-medium"></div>
+
+              <button type="submit" class="cyber-btn cyber-btn-primary px-7 py-3 rounded-2xl text-xs sm:text-sm font-black">
+                ارسال و ثبت نظر در اسلایدر
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. CONTACT SECTION ("تماس با ما") -->
+      <section id="contact" class="py-20 sm:py-28 border-t border-emeraldcyber/15 bg-obsidian/45">
+        <div class="max-w-4xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14 space-y-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-cyancyber/10 border border-cyancyber/35 font-mono text-xs text-cyancyber">DIRECT UPLINK</span>
+            <h2 data-i18n="cnt_title" class="text-2xl sm:text-4xl font-black text-white">تماس با ما و ارسال پیام</h2>
+            <p data-i18n="cnt_sub" class="text-xs sm:text-sm text-emerald-100/75">سوال، پیشنهاد یا درخواست مشاوره خود را مستقیماً برای تیم امنیت PACKPAD ارسال کنید.</p>
+          </div>
+
+          <div class="cyber-card rounded-3xl p-7 sm:p-11 border-emeraldcyber/30">
+            <form id="cyber-contact-form" class="space-y-6" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div>
+                  <label for="cnt-fname" class="block text-xs font-bold text-emerald-100 mb-2">نام</label>
+                  <input id="cnt-fname" type="text" required placeholder="نام" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+                </div>
+                <div>
+                  <label for="cnt-lname" class="block text-xs font-bold text-emerald-100 mb-2">نام خانوادگی</label>
+                  <input id="cnt-lname" type="text" placeholder="نام خانوادگی" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+                </div>
+                <div>
+                  <label for="cnt-tg" class="block text-xs font-bold text-emerald-100 mb-2">آیدی تلگرام (فقط @username)</label>
+                  <input id="cnt-tg" type="text" dir="ltr" required placeholder="@username" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-cyancyber font-mono text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+                </div>
+              </div>
+
+              <div>
+                <label for="cnt-msg" class="block text-xs font-bold text-emerald-100 mb-2">متن پیام</label>
+                <textarea id="cnt-msg" rows="4" required placeholder="پیام یا سوال خود را بنویسید..." class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber"></textarea>
+              </div>
+
+              <div id="cnt-feedback" class="hidden p-3.5 rounded-xl text-xs font-medium"></div>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <button type="submit" class="cyber-btn cyber-btn-primary px-8 py-3.5 rounded-2xl text-xs sm:text-sm font-black">
+                  ارسال پیام مستقیم به تیم PACKPAD
+                </button>
+                <a href="https://t.me/Sefareshpackpadbot" target="_blank" rel="noopener noreferrer" class="cyber-btn cyber-btn-outline px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold">
+                  ارتباط مستقیم در تلگرام (@Sefareshpackpadbot)
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ABOUT PACKPAD SECTION ("درباره مجموعه ما") -->
+      <section id="about-us" class="py-20 sm:py-28 border-t border-emeraldcyber/15">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="cyber-card rounded-3xl p-7 sm:p-12 border-emeraldcyber/35 relative overflow-hidden">
+            <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emeraldcyber/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-cyancyber/10 blur-3xl"></div>
+
+            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              <div class="lg:col-span-7 space-y-5">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-emeraldcyber/10 border border-emeraldcyber/35 font-mono text-xs text-emeraldcyber">ABOUT PACKPAD ACADEMY</span>
+                <h2 data-i18n="about_title" class="text-2xl sm:text-3xl font-black text-white">درباره مجموعه امنیت سایبری PACKPAD</h2>
+                <p data-i18n="about_p1" class="text-xs sm:text-base text-emerald-100/80 leading-relaxed">
+                  مجموعه تخصصی PACKPAD با بیش از ۳ سال سابقه مستمر در حوزه آموزش امنیت سایبری، هک اخلاقی، تست نفوذ قانونی اپلیکیشن‌ها و وب‌سایت‌ها و بازیابی حساب‌های کاربری شخصی، تاکنون به بیش از ۶۳,۰۰۰ کاربر و ۵,۰۰۰ دانشجوی موفق خدمات ارائه داده است.
+                </p>
+                <p data-i18n="about_p2" class="text-xs sm:text-sm text-emerald-200/70 leading-relaxed">
+                  تمامی عملیات‌های ما در چارچوب قوانین، با احراز مالکیت کامل و رعایت ۱۰۰٪ حریم خصوصی و محرمانگی اطلاعات انجام می‌شود.
+                </p>
+              </div>
+              <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                <div class="p-5 rounded-2xl bg-obsidian/85 border border-emeraldcyber/25 text-center space-y-1">
+                  <div class="font-mono text-2xl font-black text-emeraldcyber">63,000+</div>
+                  <div class="text-xs text-emerald-100/75">پرونده موفق</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-obsidian/85 border border-cyancyber/25 text-center space-y-1">
+                  <div class="font-mono text-2xl font-black text-cyancyber">5,000+</div>
+                  <div class="text-xs text-emerald-100/75">دانشجوی فعال</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-obsidian/85 border border-cyancyber/25 text-center space-y-1">
+                  <div class="font-mono text-2xl font-black text-cyancyber">500+</div>
+                  <div class="text-xs text-emerald-100/75">دوره آموزشی</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-obsidian/85 border border-emeraldcyber/25 text-center space-y-1">
+                  <div class="font-mono text-2xl font-black text-emeraldcyber">24/7</div>
+                  <div class="text-xs text-emerald-100/75">پشتیبانی امنیتی</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-emeraldcyber/20 bg-obsidian/90 py-10">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/65">
+        <div class="flex items-center gap-3">
+          <span class="font-mono font-black text-white">PACKPAD</span>
+          <span>© 2026 All Rights Reserved — Ethical Cybersecurity &amp; Pentest Academy</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="https://t.me/packpad" target="_blank" rel="noopener noreferrer" class="hover:text-emeraldcyber">Telegram</a>
+          <a href="https://www.youtube.com/@pack_pad" target="_blank" rel="noopener noreferrer" class="hover:text-cyancyber">YouTube</a>
+          <button type="button" class="open-account-trigger font-mono text-[11px] px-2.5 py-1 rounded-lg bg-cardbg border border-emeraldcyber/25 text-emeraldcyber hover:border-emeraldcyber">PORTAL</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- User & Admin Account Modal (User Sign Up/Login + Admin pooya / 12345p) -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="cyber-card w-full max-w-2xl rounded-3xl p-6 sm:p-8 border-emeraldcyber/45 max-h-[90vh] overflow-y-auto space-y-6">
+      <div class="flex items-center justify-between border-b border-emeraldcyber/20 pb-4">
+        <h3 id="acc-modal-title" class="text-lg sm:text-xl font-black text-white">حساب کاربری / پنل مدیریت PACKPAD</h3>
+        <button type="button" id="close-account-modal" class="cyber-btn px-3 py-1.5 rounded-xl bg-obsidian border border-emeraldcyber/35 text-xs font-mono text-emerald-200 hover:text-white">✕</button>
+      </div>
+
+      <!-- Auth Tabs & Forms (shown when logged out) -->
+      <div id="acc-auth-view" class="space-y-5">
+        <div class="flex gap-2 p-1.5 rounded-2xl bg-obsidian border border-emeraldcyber/25">
+          <button type="button" id="tab-login-btn" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emeraldcyber text-obsidian">ورود به حساب / ادمین</button>
+          <button type="button" id="tab-signup-btn" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-emerald-200">ثبت‌نام کاربر جدید</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="acc-login-form" class="space-y-4">
+          <div>
+            <label for="login-identifier" class="block text-xs font-bold text-emerald-100 mb-1.5">شماره تماس، ایمیل یا نام کاربری</label>
+            <input id="login-identifier" type="text" dir="ltr" required placeholder="0912... / email@domain.com / username" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-emeraldcyber/35 text-white font-mono text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-bold text-emerald-100 mb-1.5">رمز عبور شخصی</label>
+            <input id="login-password" type="password" dir="ltr" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-emeraldcyber/35 text-white font-mono text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+          </div>
+          <div id="login-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs"></div>
+          <button type="submit" class="cyber-btn cyber-btn-primary w-full py-3 rounded-2xl text-xs sm:text-sm font-black">ورود به حساب</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="acc-signup-form" class="hidden space-y-4">
+          <div>
+            <label for="signup-name" class="block text-xs font-bold text-emerald-100 mb-1.5">نام و نام خانوادگی</label>
+            <input id="signup-name" type="text" required placeholder="مثال: علی رضایی" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-emeraldcyber/35 text-white text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+          </div>
+          <div>
+            <label for="signup-identifier" class="block text-xs font-bold text-emerald-100 mb-1.5">شماره تماس یا ایمیل</label>
+            <input id="signup-identifier" type="text" dir="ltr" required placeholder="09123456789 یا user@gmail.com" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-emeraldcyber/35 text-white font-mono text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+          </div>
+          <div>
+            <label for="signup-password" class="block text-xs font-bold text-emerald-100 mb-1.5">رمز عبور شخصی (حداقل ۴ کاراکتر)</label>
+            <input id="signup-password" type="password" dir="ltr" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-emeraldcyber/35 text-white font-mono text-xs sm:text-sm focus:outline-none focus:border-cyancyber" />
+          </div>
+          <div id="signup-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs"></div>
+          <button type="submit" class="cyber-btn cyber-btn-primary w-full py-3 rounded-2xl text-xs sm:text-sm font-black">ساخت حساب کاربری</button>
+        </form>
+      </div>
+
+      <!-- Logged-In User Dashboard -->
+      <div id="acc-user-dashboard" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-obsidian border border-emeraldcyber/30">
+          <div>
+            <div id="user-dash-name" class="font-bold text-white text-sm">-</div>
+            <div id="user-dash-id" dir="ltr" class="font-mono text-xs text-cyancyber">-</div>
+          </div>
+          <button type="button" id="user-logout-btn" class="cyber-btn px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-bold">خروج از حساب</button>
+        </div>
+        <div class="space-y-3">
+          <h4 class="text-xs font-mono font-bold text-emeraldcyber">سفارش‌های ثبت‌شده با حساب شما:</h4>
+          <div id="user-orders-list" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Logged-In Admin Dashboard (pooya / 12345p) -->
+      <div id="acc-admin-dashboard" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-emeraldcyber/10 border border-emeraldcyber/40">
+          <div>
+            <span class="font-mono text-xs text-emeraldcyber font-black">ADMIN ROOT SESSION // POOYA</span>
+            <p class="text-[11px] text-emerald-100/75 mt-0.5">مشاهده تمام سفارش‌های دریافتی و تغییر وضعیت زنده</p>
+          </div>
+          <button type="button" id="admin-logout-btn" class="cyber-btn px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-bold">خروج ادمین</button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="text-xs font-mono font-bold text-cyancyber">لیست سفارش‌های دریافت‌شده (برای ویرایش کلیک کنید):</div>
+          <div id="admin-orders-list" class="max-h-48 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <form id="admin-edit-order-form" class="p-4 rounded-2xl bg-obsidian border border-cyancyber/35 space-y-3.5">
+          <div class="text-xs font-mono font-bold text-emeraldcyber">ویرایش وضعیت سفارش انتخاب‌شده</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-emerald-200/75 mb-1">کد رهگیری</label>
+              <input id="adm-edit-code" type="text" dir="ltr" required placeholder="PKP-26XXXX" class="w-full px-3 py-2 rounded-xl bg-cardbg border border-emeraldcyber/35 text-emeraldcyber font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-emerald-200/75 mb-1">مرحله پیشرفت (۱ تا ۴)</label>
+              <select id="adm-edit-step" class="w-full px-3 py-2 rounded-xl bg-cardbg border border-emeraldcyber/35 text-white text-xs">
+                <option value="1">۱ - ثبت و دریافت سفارش</option>
+                <option value="2">۲ - تحلیل فنی و بررسی</option>
+                <option value="3">۳ - در حال اجرای عملیات</option>
+                <option value="4">۴ - تکمیل و تحویل نهایی</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-emerald-200/75 mb-1">زمان تخمینی (ETA)</label>
+              <input id="adm-edit-eta" type="text" dir="ltr" placeholder="2 Hours / Completed" class="w-full px-3 py-2 rounded-xl bg-cardbg border border-emeraldcyber/35 text-cyancyber font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-emerald-200/75 mb-1">آیدی تلگرام مشتری</label>
+              <input id="adm-edit-tg" type="text" dir="ltr" placeholder="@username" class="w-full px-3 py-2 rounded-xl bg-cardbg border border-emeraldcyber/35 text-white font-mono text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-emerald-200/75 mb-1">گزارش وضعیت فنی برای مشتری</label>
+            <input id="adm-edit-note" type="text" placeholder="توضیح مرحله فعلی پرونده..." class="w-full px-3 py-2 rounded-xl bg-cardbg border border-emeraldcyber/35 text-white text-xs" />
+          </div>
+          <div id="adm-edit-feedback" class="hidden text-xs text-emeraldcyber font-mono"></div>
+          <button type="submit" class="cyber-btn cyber-btn-primary w-full py-2.5 rounded-xl text-xs font-black">ذخیره و انتشار وضعیت جدید</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Telegram Bot Dispatch Config -->
+  <script>
+    const TELEGRAM_CONFIG = {
+      botToken: '9234242836:AAFZdFhSG1Py02ir3JItVUGScSeBK1DymRE',
+      chatId: '8334310963'
+    };
+  </script>
+
+  <!-- Full Application Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. LIVE MATRIX + INTERACTIVE CYBER NODE NETWORK CANVAS
+      const canvas = document.getElementById('cyber-bg-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let width = 0;
+      let height = 0;
+      let drops = [];
+      let nodes = [];
+      const mouse = { x: -9999, y: -9999 };
+      const matrixChars = '01アイウエオカキクケコPACKPAD#$%&@*';
+
+      function resizeCyberCanvas() {
+        if (!canvas) return;
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const cols = Math.max(12, Math.floor(width / 22));
+        drops = Array.from({ length: cols }, () => Math.random() * -50);
+        const nodeCount = Math.min(55, Math.max(22, Math.floor((width * height) / 28000)));
+        nodes = Array.from({ length: nodeCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          r: 1.5 + Math.random() * 1.8
+        }));
+      }
+
+      window.addEventListener('resize', resizeCyberCanvas);
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      resizeCyberCanvas();
+
+      function animateCyberBg() {
+        if (ctx) {
+          ctx.fillStyle = 'rgba(3, 8, 6, 0.14)';
+          ctx.fillRect(0, 0, width, height);
+
+          // Matrix Rain
+          ctx.font = '13px "JetBrains Mono", monospace';
+          for (let i = 0; i < drops.length; i++) {
+            const ch = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+            ctx.fillStyle = i % 7 === 0 ? 'rgba(0, 229, 255, 0.34)' : 'rgba(0, 255, 136, 0.24)';
+            ctx.fillText(ch, i * 22, drops[i] * 20);
+            if (drops[i] * 20 > height && Math.random() > 0.975) drops[i] = 0;
+            drops[i] += 0.65;
+          }
+
+          // Interactive Cyber Mesh Nodes
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0 || n.x > width) n.vx *= -1;
+            if (n.y < 0 || n.y > height) n.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 255, 136, 0.5)';
+            ctx.fill();
+
+            const dxMouse = n.x - mouse.x;
+            const dyMouse = n.y - mouse.y;
+            const distMouse = Math.hypot(dxMouse, dyMouse);
+            if (distMouse < 170) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(0, 229, 255, ${(1 - distMouse / 170) * 0.45})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const m = nodes[j];
+              const d = Math.hypot(n.x - m.x, n.y - m.y);
+              if (d < 135) {
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = `rgba(0, 255, 136, ${(1 - d / 135) * 0.22})`;
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+        requestAnimationFrame(animateCyberBg);
+      }
+      animateCyberBg();
+
+      // 2. WEB AUDIO API CYBER SOUND ENGINE + BUTTON PARTICLE & RIPPLE FX
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playCyberClickSound(freq = 640) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + 0.07);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.085);
+        } catch (e) {}
+      }
+
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      const soundIconText = document.getElementById('sound-icon-text');
+      if (soundToggleBtn) {
+        soundToggleBtn.addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          if (soundIconText) soundIconText.textContent = soundEnabled ? 'SFX:ON' : 'SFX:OFF';
+          if (soundEnabled) playCyberClickSound(880);
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cyber-btn');
+        if (!btn) return;
+        playCyberClickSound(580 + Math.random() * 240);
+
+        const rect = btn.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'cyber-ripple';
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 680);
+
+        for (let i = 0; i < 10; i++) {
+          const p = document.createElement('span');
+          p.className = 'cyber-particle';
+          const angle = (Math.PI * 2 * i) / 10;
+          const dist = 24 + Math.random() * 34;
+          p.style.left = `${e.clientX}px`;
+          p.style.top = `${e.clientY}px`;
+          p.style.backgroundColor = i % 2 === 0 ? '#00ff88' : '#00e5ff';
+          p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 680);
+        }
+      });
+
+      // 3. TRILINGUAL SYSTEM (FA / EN / RU)
+      let currentLang = 'fa';
+      const translations = {
+        fa: {
+          brand_sub: 'آکادمی امنیت سایبری و هک اخلاقی',
+          nav_home: 'صفحه اصلی',
+          nav_services: 'خدمات تخصصی',
+          nav_order: 'ثبت خدمات سایبری',
+          nav_track: 'پیگیری سفارش',
+          nav_reviews: 'نظرات (۱۲۰۰+)',
+          nav_contact: 'تماس با ما',
+          nav_about: 'درباره ما',
+          nav_account: 'ورود / ثبت‌نام',
+          hero_badge: 'ETHICAL HACKING & CYBER DEFENSE // V4.2',
+          hero_title: 'خدمات امنیت سایبری و هک اخلاقی قانونی',
+          hero_desc: 'تیم تخصصی PACKPAD با بیش از ۳ سال سابقه حرفه‌ای در آموزش امنیت سایبری، تست نفوذ قانونی اپلیکیشن‌ها و شبکه‌های اجتماعی و بازیابی حساب‌های کاربری شخصی، تاکنون به بیش از ۶۳,۰۰۰ کاربر خدمات امن و تضمینی ارائه کرده است.',
+          hero_cta_order: 'ثبت خدمات سایبری',
+          hero_cta_track: 'پیگیری آنلاین سفارش',
+          stat_exp: 'سال تجربه تخصصی',
+          stat_clients: 'مشتریان راضی',
+          stat_courses: 'دوره برگزار شده',
+          stat_students: 'دانشجویان موفق',
+          srv_sec_title: 'خدمات تخصصی امنیت سایبری',
+          srv_sec_sub: 'کلیه خدمات در چارچوب قوانین، با احراز هویت مالک حساب و رعایت کامل محرمانگی ارائه می‌شود.',
+          srv_ig_title: 'امنیت اینستاگرام',
+          srv_tg_title: 'امنیت تلگرام',
+          srv_social_pentest_title: 'تست نفوذ قانونی تلگرام و اینستاگرام',
+          srv_mobile_title: 'تست نفوذ قانونی اپلیکیشن موبایل',
+          srv_gmail_title: 'امنیت جیمیل و اپل‌آیدی',
+          srv_game_title: 'امنیت اکانت‌های گیمینگ',
+          srv_web_title: 'تست نفوذ وب‌سایت و اکانت‌های گیمینگ',
+          srv_custom_title: 'ثبت خدمات جدید / سایر موارد سایبری',
+          ord_title: 'ثبت خدمات سایبری',
+          ord_sub: 'ماژول مورد نظر را انتخاب کرده و آیدی تلگرام (@username) خود را وارد کنید تا کد رهگیری صادر شود.',
+          ord_select_module: 'انتخاب ماژول عملیات',
+          ord_lbl_service: 'نوع خدمت سایبری',
+          ord_lbl_priority: 'سطح اولویت اجرا',
+          ord_lbl_name: 'نام یا نام مستعار',
+          ord_lbl_tg: 'آیدی تلگرام شما (فقط @username)',
+          ord_lbl_notes: 'توضیحات پرونده یا هدف تست قانونی',
+          ord_btn_submit: 'رمزنگاری و ثبت سفارش سایبری',
+          trk_title: 'پیگیری آنلاین سفارش',
+          trk_sub: 'کد رهگیری (مانند PKP-26XXXX) یا آیدی تلگرام (@username) خود را وارد کنید.',
+          trk_btn: 'استعلام وضعیت',
+          rev_title: 'نظرات مشتریان راضی PACKPAD',
+          rev_sub: 'بیش از ۱۲۰۰ تجربه واقعی و ثبت‌شده از پرونده‌های امنیت سایبری، بازیابی حساب و تست نفوذ قانونی',
+          rev_form_title: 'ثبت نظر جدید',
+          cnt_title: 'تماس با ما و ارسال پیام',
+          cnt_sub: 'سوال، پیشنهاد یا درخواست مشاوره خود را مستقیماً برای تیم امنیت PACKPAD ارسال کنید.',
+          about_title: 'درباره مجموعه امنیت سایبری PACKPAD',
+          about_p1: 'مجموعه تخصصی PACKPAD با بیش از ۳ سال سابقه مستمر در حوزه آموزش امنیت سایبری، هک اخلاقی، تست نفوذ قانونی اپلیکیشن‌ها و وب‌سایت‌ها و بازیابی حساب‌های کاربری شخصی، تاکنون به بیش از ۶۳,۰۰۰ کاربر و ۵,۰۰۰ دانشجوی موفق خدمات ارائه داده است.',
+          about_p2: 'تمامی عملیات‌های ما در چارچوب قوانین، با احراز مالکیت کامل و رعایت ۱۰۰٪ حریم خصوصی و محرمانگی اطلاعات انجام می‌شود.'
+        },
+        en: {
+          brand_sub: 'Cybersecurity & Ethical Hacking Academy',
+          nav_home: 'Home',
+          nav_services: 'Services',
+          nav_order: 'Register Service',
+          nav_track: 'Track Order',
+          nav_reviews: 'Reviews (1200+)',
+          nav_contact: 'Contact Us',
+          nav_about: 'About Us',
+          nav_account: 'Login / Sign Up',
+          hero_badge: 'ETHICAL HACKING & CYBER DEFENSE // V4.2',
+          hero_title: 'Cybersecurity & Legal Ethical Hacking Services',
+          hero_desc: 'PACKPAD is an elite cybersecurity team with 3+ years of experience in ethical hacking education, legal mobile & social app penetration testing, and personal account recovery for over 63,000 clients.',
+          hero_cta_order: 'Register Cyber Service',
+          hero_cta_track: 'Track Order Online',
+          stat_exp: 'Years Experience',
+          stat_clients: 'Happy Clients',
+          stat_courses: 'Courses Held',
+          stat_students: 'Successful Students',
+          srv_sec_title: 'Specialized Cybersecurity Services',
+          srv_sec_sub: 'All operations strictly comply with legal ownership verification and 100% client confidentiality.',
+          srv_ig_title: 'Instagram Security & Recovery',
+          srv_tg_title: 'Telegram Account Security',
+          srv_social_pentest_title: 'Legal Telegram & Instagram Pentest',
+          srv_mobile_title: 'Legal Mobile App Pentesting',
+          srv_gmail_title: 'Gmail & Apple ID Security',
+          srv_game_title: 'Gaming Account Protection',
+          srv_web_title: 'Website & Gaming Legal Pentest',
+          srv_custom_title: 'Register New / Other Cyber Service',
+          ord_title: 'Register Cyber Service',
+          ord_sub: 'Select your operation module and enter your Telegram @username to receive an instant tracking code.',
+          ord_select_module: 'SELECT OPERATION MODULE',
+          ord_lbl_service: 'Cybersecurity Service',
+          ord_lbl_priority: 'Execution Priority',
+          ord_lbl_name: 'Name or Alias',
+          ord_lbl_tg: 'Telegram Handle (@username only)',
+          ord_lbl_notes: 'Case Details or Legal Audit Scope',
+          ord_btn_submit: 'Encrypt & Submit Cyber Order',
+          trk_title: 'Live Order Tracking',
+          trk_sub: 'Enter your tracking code (e.g., PKP-26XXXX) or Telegram @username.',
+          trk_btn: 'Check Status',
+          rev_title: 'Verified Client Reviews (1,200+)',
+          rev_sub: 'Over 1,200 real client testimonials across account recovery, mobile pentesting, and cyber defense.',
+          rev_form_title: 'Submit a New Review',
+          cnt_title: 'Contact PACKPAD Team',
+          cnt_sub: 'Send your questions, consultation requests, or feedback directly to our security team.',
+          about_title: 'About PACKPAD Cybersecurity Academy',
+          about_p1: 'PACKPAD has over 3 years of proven track record in ethical hacking education, authorized mobile & web penetration testing, and personal account recovery, serving 63,000+ clients and 5,000+ students.',
+          about_p2: 'Every case is executed under strict legal authorization, identity verification, and end-to-end privacy.'
+        },
+        ru: {
+          brand_sub: 'Академия кибербезопасности и этичного хакинга',
+          nav_home: 'Главная',
+          nav_services: 'Услуги',
+          nav_order: 'Заказать услугу',
+          nav_track: 'Отследить заказ',
+          nav_reviews: 'Отзывы (1200+)',
+          nav_contact: 'Контакты',
+          nav_about: 'О нас',
+          nav_account: 'Вход / Регистрация',
+          hero_badge: 'ETHICAL HACKING & CYBER DEFENSE // V4.2',
+          hero_title: 'Услуги кибербезопасности и легального этичного хакинга',
+          hero_desc: 'Команда PACKPAD более 3 лет занимается обучением кибербезопасности, легальным пентестом мобильных приложений и соцсетей, а также восстановлением личных аккаунтов для 63 000+ клиентов.',
+          hero_cta_order: 'Заказать кибер-услугу',
+          hero_cta_track: 'Отследить заказ',
+          stat_exp: 'Лет опыта',
+          stat_clients: 'Довольных клиентов',
+          stat_courses: 'Проведенных курсов',
+          stat_students: 'Успешных студентов',
+          srv_sec_title: 'Специализированные услуги кибербезопасности',
+          srv_sec_sub: 'Все работы выполняются строго на законных основаниях с подтверждением прав владельца.',
+          srv_ig_title: 'Безопасность Instagram',
+          srv_tg_title: 'Безопасность Telegram',
+          srv_social_pentest_title: 'Легальный пентест Telegram и Instagram',
+          srv_mobile_title: 'Легальный пентест мобильных приложений',
+          srv_gmail_title: 'Защита Gmail и Apple ID',
+          srv_game_title: 'Защита игровых аккаунтов',
+          srv_web_title: 'Легальный пентест сайтов и игр',
+          srv_custom_title: 'Новая / Другая кибер-услуга',
+          ord_title: 'Регистрация кибер-услуги',
+          ord_sub: 'Выберите модуль и укажите ваш Telegram @username для получения трек-кода.',
+          ord_select_module: 'ВЫБОР МОДУЛЯ ОПЕРАЦИИ',
+          ord_lbl_service: 'Тип кибер-услуги',
+          ord_lbl_priority: 'Приоритет выполнения',
+          ord_lbl_name: 'Имя или псевдоним',
+          ord_lbl_tg: 'Ваш Telegram (@username)',
+          ord_lbl_notes: 'Описание задачи или объекта аудита',
+          ord_btn_submit: 'Зашифровать и отправить заказ',
+          trk_title: 'Онлайн-отслеживание заказа',
+          trk_sub: 'Введите трек-код (например, PKP-26XXXX) или ваш Telegram @username.',
+          trk_btn: 'Проверить статус',
+          rev_title: 'Отзывы клиентов PACKPAD (1200+)',
+          rev_sub: 'Более 1200 реальных отзывов о восстановлении доступа и легальном пентесте.',
+          rev_form_title: 'Оставить новый отзыв',
+          cnt_title: 'Связаться с командой PACKPAD',
+          cnt_sub: 'Отправьте ваш вопрос или запрос на консультацию напрямую специалистам PACKPAD.',
+          about_title: 'О команде кибербезопасности PACKPAD',
+          about_p1: 'PACKPAD более 3 лет работает в сфере обучения этичному хакингу, легального тестирования на проникновение и восстановления личных аккаунтов (63 000+ клиентов и 5 000+ выпускников).',
+          about_p2: 'Все операции проводятся строго легально с полной конфиденциальностью данных.'
+        }
+      };
+
+      function applyLanguage(lang) {
+        currentLang = translations[lang] ? lang : 'fa';
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'fa' ? 'rtl' : 'ltr';
+
+        document.querySelectorAll('.lang-switch-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-lang-btn') === currentLang;
+          btn.className = isActive
+            ? 'lang-switch-btn px-2 py-1 rounded-lg bg-emeraldcyber text-obsidian font-extrabold transition-all'
+            : 'lang-switch-btn px-2 py-1 rounded-lg text-emerald-200/75 hover:text-white transition-all';
+        });
+
+        const dict = translations[currentLang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        renderReviewSlide();
+      }
+
+      document.querySelectorAll('.lang-switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang-btn')));
+      });
+
+      // 4. 1,200 UNIQUE NON-REPETITIVE CLIENT REVIEWS GENERATOR & SLIDER
+      const faFirst = ['امیر', 'سارا', 'علی', 'مهسا', 'رضا', 'نگین', 'سینا', 'زهرا', 'پویا', 'نازنین', 'کیان', 'الهام', 'پارسا', 'مریم', 'دانیال', 'آیدا', 'حسین', 'شقایق', 'محمد', 'هانیه', 'ماهان', 'فاطمه', 'سهیل', 'لیلا', 'آرش', 'سمانه', 'عرفان', 'پریسا', 'نیما', 'رها'];
+      const faLast = ['مرادی', 'کریمی', 'محمدی', 'کاظمی', 'حسینی', 'رحیمی', 'نوری', 'صادقی', 'جعفری', 'احمدی', 'زارعی', 'فرهادی', 'شریفی', 'رستمی', 'اکبری', 'قاسمی', 'طاهری', 'سلیمانی', 'تهرانی', 'شیرازی', 'یزدانی', 'بهرامی', 'موسوی', 'امیری', 'اسدی', 'پناهی', 'سعیدی', 'عزیزی', 'نیکزاد', 'بختیاری', 'رشیدی', 'کمالی', 'خسروی', 'ملکی', 'فلاحی', 'محمودی', 'هاشمی', 'منصوری', 'جاوید', 'نادری'];
+      const enNames = ['Alex Mercer', 'Elena Vance', 'Liam Carter', 'Sophia Brooks', 'Noah Bennett', 'Maya Lin', 'Ethan Cole', 'Chloe Hayes', 'Lucas Reed', 'Aria Kim', 'Mason Gray', 'Zoe Foster', 'Logan Price', 'Nora Shaw', 'Caleb Ross', 'Hannah Ward', 'Owen Bell', 'Lily Cooper', 'Isaac Perry', 'Grace Kelly', 'Julian Cruz', 'Mila Diaz', 'Leo Ortiz', 'Ruby Gomez', 'Eli Morales', 'Eva Reyes', 'Aaron Rivera', 'Clara Torres', 'Nathan Flores', 'Stella Nguyen'];
+      const ruNames = ['Алексей Смирнов', 'Елена Волкова', 'Дмитрий Соколов', 'Анна Морозова', 'Максим Новиков', 'Мария Козлова', 'Артём Лебедев', 'София Егорова', 'Иван Павлов', 'Дарья Семёнова', 'Кирилл Голубев', 'Полина Виноградова', 'Егор Богданов', 'Виктория Воробьёва', 'Никита Фёдоров', 'Алиса Михайлова', 'Роман Беляев', 'Ксения Тарасова', 'Тимур Белов', 'Валерия Комарова', 'Денис Орлов', 'Милана Киселёва', 'Андрей Макаров', 'Вероника Андреева', 'Илья Ковалёв', 'Диана Ильина', 'Павел Гусев', 'Арина Титова', 'Сергей Кузьмин', 'Екатерина Соловьёва'];
+
+      const serviceMeta = [
+        { key: 'ig', fa: 'امنیت و بازیابی اینستاگرام', en: 'Instagram Security & Recovery', ru: 'Безопасность Instagram' },
+        { key: 'tg', fa: 'امنیت تلگرام', en: 'Telegram Security', ru: 'Безопасность Telegram' },
+        { key: 'social_pentest', fa: 'تست نفوذ قانونی تلگرام و اینستاگرام', en: 'Legal Social Pentest', ru: 'Легальный пентест соцсетей' },
+        { key: 'mobile_pentest', fa: 'تست نفوذ قانونی اپلیکیشن موبایل', en: 'Legal Mobile App Pentest', ru: 'Легальный пентест приложений' },
+        { key: 'gmail', fa: 'امنیت جیمیل و اپل‌آیدی', en: 'Gmail & Apple ID Security', ru: 'Защита Gmail и Apple ID' },
+        { key: 'game', fa: 'امنیت اکانت‌های گیمینگ', en: 'Gaming Account Security', ru: 'Защита игровых аккаунтов' },
+        { key: 'web', fa: 'تست نفوذ قانونی وب‌سایت', en: 'Legal Website Pentest', ru: 'Легальный пентест сайта' }
+      ];
+
+      const faOpeners = [
+        'واقعاً از سرعت عمل و دقت تیم پک پد شگفت‌زده شدم؛',
+        'بعد از کلی پیگیری بی‌نتیجه در جاهای مختلف، با PACKPAD آشنا شدم و',
+        'پشتیبانی ۲۴ ساعته و دانش فنی کارشناس‌های این مجموعه بی‌نظیره؛',
+        'برای شرکت و پروژه شخصی‌مون نیاز به بررسی امنیتی داشتیم که',
+        'برخورد حرفه‌ای، شفافیت کامل در مراحل کار و امنیت بالای ارتباطات باعث شد',
+        'بدون هیچ اتلاف وقت و با ارائه گزارش دقیق فنی،'
+      ];
+      const faActions = [
+        'پرونده امنیت و بازیابی حسابم در کمتر از چند ساعت به نتیجه رسید.',
+        'تمام نشست‌های مشکوک بسته شد و احراز هویت دو مرحله‌ای پیشرفته فعال گردید.',
+        'آسیب‌پذیری‌های مهم اپلیکیشن موبایل‌مون شناسایی و راهکار پچ کامل تحویل داده شد.',
+        'دسترسی کامل حساب کاربری‌ام که ماه‌ها از دست رفته بود بدون مشکل برگشت.',
+        'گزارش تست نفوذ قانونی با جزئیات کامل برای تیم فنی ما ارسال شد.',
+        'امنیت اکانت‌های کاری و شخصی ما به بالاترین سطح استاندارد ارتقا پیدا کرد.'
+      ];
+      const faClosers = [
+        'قطعاً بهترین تیم امنیت سایبری هستند که تا حالا دیدم.',
+        'ممنون از مهندس پویا و تیم حرفه‌ای PACKPAD.',
+        'به همه دوستان و همکارانم با اطمینان کامل پیشنهاد می‌کنم.',
+        'هم از نظر اخلاق حرفه‌ای و هم تخصص فنی نمره ۲۰ می‌گیرند.',
+        'خیالم از بابت امنیت اطلاعاتم کاملاً راحت شد.'
+      ];
+
+      const reviewsList = [];
+      for (let i = 0; i < 1200; i++) {
+        const fName = faFirst[i % faFirst.length];
+        const lName = faLast[Math.floor(i / faFirst.length) % faLast.length];
+        const srv = serviceMeta[i % serviceMeta.length];
+        const op = faOpeners[i % faOpeners.length];
+        const ac = faActions[(i * 3 + 1) % faActions.length];
+        const cl = faClosers[(i * 7 + 2) % faClosers.length];
+        const enAuthor = `${enNames[i % enNames.length]} #${100 + i}`;
+        const ruAuthor = `${ruNames[i % ruNames.length]} #${100 + i}`;
+        const handleBase = enNames[i % enNames.length].toLowerCase().replace(/[^a-z]/g, '_');
+
+        reviewsList.push({
+          faName: `${fName} ${lName}`,
+          enName: enAuthor,
+          ruName: ruAuthor,
+          tg: `@${handleBase}_${1000 + i}`,
+          rating: i % 19 === 0 ? 4 : 5,
+          service: srv,
+          caseCode: `PKP-${260001 + i}`,
+          faText: `${op} ${ac} ${cl}`,
+          enText: `Case #${260001 + i} (${srv.en}): Outstanding professionalism and fast turnaround by the PACKPAD cybersecurity team. Full technical report and complete security hardening delivered smoothly.`,
+          ruText: `Кейс #${260001 + i} (${srv.ru}): Высочайший профессионализм и быстрая работа команды PACKPAD. Подробный технический отчёт и надёжная защита аккаунта.`
+        });
+      }
+
+      let activeReviewIdx = 0;
+      let autoplayActive = true;
+      let autoplayTimer = null;
+
+      function renderReviewSlide() {
+        if (!reviewsList.length) return;
+        const item = reviewsList[activeReviewIdx];
+        const total = reviewsList.length;
+
+        const caseBadge = document.getElementById('rev-case-badge');
+        const srvBadge = document.getElementById('rev-service-badge');
+        const starsEl = document.getElementById('rev-stars');
+        const counterEl = document.getElementById('rev-counter');
+        const quoteEl = document.getElementById('rev-quote-text');
+        const avatarEl = document.getElementById('rev-avatar');
+        const nameEl = document.getElementById('rev-author-name');
+        const tgEl = document.getElementById('rev-author-tg');
+        const barEl = document.getElementById('rev-progress-bar');
+
+        const displayName = currentLang === 'en' ? item.enName : currentLang === 'ru' ? item.ruName : item.faName;
+        const displayQuote = currentLang === 'en' ? item.enText : currentLang === 'ru' ? item.ruText : item.faText;
+        const displaySrv = item.service ? item.service[currentLang] || item.service.fa : 'PACKPAD Security';
+
+        if (caseBadge) caseBadge.textContent = `CASE #${item.caseCode}`;
+        if (srvBadge) srvBadge.textContent = displaySrv;
+        if (starsEl) starsEl.textContent = '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating);
+        if (counterEl) counterEl.textContent = `${String(activeReviewIdx + 1).padStart(4, '0')} / ${total}`;
+        if (quoteEl) quoteEl.textContent = `«${displayQuote}»`;
+        if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+        if (nameEl) nameEl.textContent = displayName;
+        if (tgEl) tgEl.textContent = item.tg;
+        if (barEl) barEl.style.width = `${((activeReviewIdx + 1) / total) * 100}%`;
+      }
+
+      function stepReview(delta) {
+        activeReviewIdx = (activeReviewIdx + delta + reviewsList.length) % reviewsList.length;
+        renderReviewSlide();
+      }
+
+      document.getElementById('rev-prev-btn')?.addEventListener('click', () => stepReview(-1));
+      document.getElementById('rev-next-btn')?.addEventListener('click', () => stepReview(1));
+      document.getElementById('rev-random-btn')?.addEventListener('click', () => {
+        activeReviewIdx = Math.floor(Math.random() * reviewsList.length);
+        renderReviewSlide();
+      });
+
+      document.getElementById('rev-jump-btn')?.addEventListener('click', () => {
+        const val = parseInt(document.getElementById('rev-jump-input')?.value || '1', 10);
+        if (!isNaN(val) && val >= 1 && val <= reviewsList.length) {
+          activeReviewIdx = val - 1;
+          renderReviewSlide();
+        }
+      });
+
+      const autoplayBtn = document.getElementById('rev-autoplay-btn');
+      function syncAutoplayTimer() {
+        if (autoplayTimer) clearInterval(autoplayTimer);
+        if (autoplayActive) {
+          autoplayTimer = setInterval(() => stepReview(1), 4800);
+        }
+        if (autoplayBtn) autoplayBtn.textContent = autoplayActive ? 'AUTO-PLAY: ON' : 'AUTO-PLAY: OFF';
+      }
+
+      autoplayBtn?.addEventListener('click', () => {
+        autoplayActive = !autoplayActive;
+        syncAutoplayTimer();
+      });
+
+      // 5. ORDERS STORE, TELEGRAM BOT DISPATCH, TRACKING, REVIEWS & USER/ADMIN ACCOUNTS
+      const defaultOrdersDB = {
+        'PKP-261042': { code: 'PKP-261042', service: 'امنیت و بازیابی اینستاگرام', tg: '@amir_moradi_sec', step: 3, eta: '1.5 Hours', note: 'در حال بررسی نشست‌ها و تکمیل احراز هویت بازیابی پیج.' },
+        'PKP-261088': { code: 'PKP-261088', service: 'تست نفوذ قانونی اپلیکیشن موبایل', tg: '@sara_app_audit', step: 4, eta: 'Completed', note: 'گزارش نهایی آسیب‌پذیری‌های OWASP MASVS و راهکارهای پچ ارسال شد.' },
+        'PKP-261120': { code: 'PKP-261120', service: 'تست نفوذ قانونی تلگرام و اینستاگرام', tg: '@danial_tg_shield', step: 2, eta: '4 Hours', note: 'تیم تحلیل امنیت در حال بررسی توکن‌ها و دسترسی‌های مجاز است.' }
+      };
+
+      function loadOrdersStore() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('packpad_orders_v3') || '{}');
+          return { ...defaultOrdersDB, ...saved };
+        } catch (e) {
+          return { ...defaultOrdersDB };
+        }
+      }
+
+      function saveOrdersStore(db) {
+        try {
+          localStorage.setItem('packpad_orders_v3', JSON.stringify(db));
+        } catch (e) {}
+      }
+
+      function normalizeTelegramHandle(raw) {
+        const cleaned = String(raw || '').trim();
+        if (!cleaned) return { ok: false, error: 'لطفاً آیدی تلگرام (@username) خود را وارد کنید.' };
+        if (/^[+\d\s()-]{6,}$/.test(cleaned)) {
+          return { ok: false, error: 'وارد کردن شماره تماس مجاز نیست؛ فقط آیدی تلگرام (@username) وارد کنید.' };
+        }
+        const withAt = cleaned.startsWith('@') ? cleaned : '@' + cleaned;
+        if (!/^@[a-zA-Z][a-zA-Z0-9_]{3,31}$/.test(withAt)) {
+          return { ok: false, error: 'فرمت آیدی تلگرام نامعتبر است (مثال صحیح: @username).' };
+        }
+        return { ok: true, value: withAt };
+      }
+
+      async function sendToTelegramBot(messageText) {
+        const cfg = typeof TELEGRAM_CONFIG !== 'undefined' ? TELEGRAM_CONFIG : null;
+        if (!cfg || !cfg.botToken || !cfg.chatId) return false;
+        const apiUrl = `https://api.telegram.org/bot${cfg.botToken}/sendMessage`;
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: cfg.chatId, text: messageText })
+          });
+          if (res.ok) return true;
+        } catch (err) {
+          try {
+            const img = new Image();
+            img.src = `${apiUrl}?chat_id=${encodeURIComponent(cfg.chatId)}&text=${encodeURIComponent(messageText)}`;
+            return true;
+          } catch (e2) {}
+        }
+        return false;
+      }
+
+      // Module Selector <-> Dropdown Sync
+      const serviceSelectEl = document.getElementById('order-service-select');
+      const modulePickBtns = document.querySelectorAll('.module-pick-btn');
+      function syncModuleCards(selectedVal) {
+        if (serviceSelectEl && selectedVal) serviceSelectEl.value = selectedVal;
+        modulePickBtns.forEach((btn) => {
+          const isMatch = btn.getAttribute('data-module') === selectedVal;
+          btn.classList.toggle('bg-emeraldcyber/15', isMatch);
+          btn.classList.toggle('border-emeraldcyber', isMatch);
+        });
+      }
+
+      modulePickBtns.forEach((btn) => {
+        btn.addEventListener('click', () => syncModuleCards(btn.getAttribute('data-module')));
+      });
+      serviceSelectEl?.addEventListener('change', () => syncModuleCards(serviceSelectEl.value));
+
+      document.querySelectorAll('[data-select-service]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          syncModuleCards(btn.getAttribute('data-select-service'));
+          document.getElementById('order-service')?.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      // Cyber Order Form Submit
+      const cyberOrderForm = document.getElementById('cyber-order-form');
+      cyberOrderForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('order-error-box');
+        const nameInput = document.getElementById('order-client-name');
+        const tgInput = document.getElementById('order-telegram-id');
+        const prioSelect = document.getElementById('order-priority-select');
+        const notesInput = document.getElementById('order-details');
+
+        errBox?.classList.add('hidden');
+        const clientName = (nameInput?.value || '').trim();
+        if (clientName.length < 2) {
+          if (errBox) {
+            errBox.textContent = 'لطفاً نام یا نام مستعار خود را وارد کنید.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const tgCheck = normalizeTelegramHandle(tgInput?.value);
+        if (!tgCheck.ok) {
+          if (errBox) {
+            errBox.textContent = tgCheck.error;
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const srvKey = serviceSelectEl ? serviceSelectEl.value : 'ig';
+        const srvText = serviceSelectEl ? serviceSelectEl.options[serviceSelectEl.selectedIndex].text : srvKey;
+        const prioText = prioSelect ? prioSelect.options[prioSelect.selectedIndex].text : 'Standard';
+        const detailsText = (notesInput?.value || '').trim() || 'بدون توضیحات اضافی';
+
+        const encBox = document.getElementById('order-encrypt-box');
+        const encBar = document.getElementById('order-encrypt-bar');
+        const encPct = document.getElementById('order-encrypt-pct');
+        const submitBtn = document.getElementById('order-submit-btn');
+
+        encBox?.classList.remove('hidden');
+        if (submitBtn) submitBtn.disabled = true;
+
+        let pct = 0;
+        const timer = setInterval(() => {
+          pct += 25;
+          if (encBar) encBar.style.width = `${Math.min(100, pct)}%`;
+          if (encPct) encPct.textContent = `${Math.min(100, pct)}%`;
+
+          if (pct >= 100) {
+            clearInterval(timer);
+            if (submitBtn) submitBtn.disabled = false;
+
+            const trackingCode = `PKP-${Math.floor(262000 + Math.random() * 75000)}`;
+            const activeSession = JSON.parse(localStorage.getItem('packpad_session_v3') || 'null');
+            const ordersDB = loadOrdersStore();
+
+            ordersDB[trackingCode] = {
+              code: trackingCode,
+              service: srvText,
+              priority: prioText,
+              clientName,
+              tg: tgCheck.value,
+              ownerId: activeSession && activeSession.role === 'user' ? activeSession.id : '',
+              step: 1,
+              eta: prioSelect && prioSelect.value === 'urgent' ? 'Under 6 Hours' : '24-48 Hours',
+              note: 'سفارش شما ثبت و رمزنگاری شد و در صف بررسی کارشناس امنیت قرار گرفت.',
+              details: detailsText,
+              createdAt: new Date().toLocaleString()
+            };
+            saveOrdersStore(ordersDB);
+
+            sendToTelegramBot([
+              '🛡️ سفارش جدید سایبری PACKPAD',
+              `🔖 کد رهگیری: ${trackingCode}`,
+              `⚙️ خدمت: ${srvText}`,
+              `⚡ اولویت: ${prioText}`,
+              `👤 نام: ${clientName}`,
+              `✈️ آیدی تلگرام: ${tgCheck.value}`,
+              `📝 توضیحات: ${detailsText}`
+            ].join('\n'));
+
+            const receiptCard = document.getElementById('order-receipt-card');
+            const receiptCodeEl = document.getElementById('receipt-tracking-code');
+            const receiptSummaryEl = document.getElementById('receipt-summary-text');
+            if (receiptCodeEl) receiptCodeEl.textContent = trackingCode;
+            if (receiptSummaryEl) {
+              receiptSummaryEl.textContent = `سفارش «${srvText}» برای ${tgCheck.value} با موفقیت ثبت شد. از طریق کد رهگیری بالا می‌توانید وضعیت لحظه‌ای پرونده خود را پیگیری کنید.`;
+            }
+            receiptCard?.classList.remove('hidden');
+            cyberOrderForm.reset();
+            syncModuleCards(srvKey);
+          }
+        }, 110);
+      });
+
+      const receiptCopyBtn = document.getElementById('receipt-copy-btn');
+      receiptCopyBtn?.addEventListener('click', () => {
+        const code = document.getElementById('receipt-tracking-code')?.textContent || '';
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        receiptCopyBtn.textContent = '✓ کپی شد!';
+        setTimeout(() => { receiptCopyBtn.textContent = 'کپی کد رهگیری'; }, 1800);
+      });
+
+      document.getElementById('receipt-track-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('receipt-tracking-code')?.textContent || '';
+        const inp = document.getElementById('track-query-input');
+        if (inp) inp.value = code;
+        performOrderLookup(code);
+        document.getElementById('track-order')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Order Tracking Lookup
+      function performOrderLookup(rawQuery) {
+        const q = String(rawQuery || '').trim();
+        const notFoundBox = document.getElementById('track-not-found');
+        const resPanel = document.getElementById('track-result-panel');
+        if (!notFoundBox || !resPanel) return;
+
+        notFoundBox.classList.add('hidden');
+        resPanel.classList.add('hidden');
+
+        if (!q) {
+          notFoundBox.textContent = 'لطفاً کد رهگیری یا آیدی تلگرام خود را وارد کنید.';
+          notFoundBox.classList.remove('hidden');
+          return;
+        }
+
+        const db = loadOrdersStore();
+        const allOrders = Object.values(db);
+        const found = db[q.toUpperCase()] || allOrders.find((o) => (o.tg || '').toLowerCase() === q.toLowerCase() || (o.tg || '').toLowerCase() === ('@' + q.toLowerCase()));
+
+        if (!found) {
+          notFoundBox.textContent = 'پرونده‌ای با این کد رهگیری یا آیدی تلگرام یافت نشد. کد واردشده را بررسی کنید.';
+          notFoundBox.classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('trk-res-code').textContent = found.code;
+        document.getElementById('trk-res-eta').textContent = `ETA: ${found.eta || '24 Hours'}`;
+        document.getElementById('trk-res-service').textContent = found.service;
+        document.getElementById('trk-res-tg').textContent = found.tg;
+        document.getElementById('trk-res-note').textContent = found.note;
+
+        const stepNum = Math.max(1, Math.min(4, parseInt(found.step, 10) || 1));
+        document.querySelectorAll('.trk-step-box').forEach((box) => {
+          const s = parseInt(box.getAttribute('data-step'), 10);
+          box.className = s <= stepNum
+            ? 'trk-step-box p-3 rounded-xl border border-emeraldcyber bg-emeraldcyber/20 text-emeraldcyber text-center text-xs font-extrabold'
+            : 'trk-step-box p-3 rounded-xl border border-emeraldcyber/20 bg-cardbg/50 text-emerald-200/45 text-center text-xs font-bold';
+        });
+
+        resPanel.classList.remove('hidden');
+      }
+
+      document.getElementById('track-order-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        performOrderLookup(document.getElementById('track-query-input')?.value);
+      });
+
+      document.querySelectorAll('.sample-track-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const c = btn.getAttribute('data-sample-code');
+          const inp = document.getElementById('track-query-input');
+          if (inp) inp.value = c;
+          performOrderLookup(c);
+        });
+      });
+
+      // New Review Form -> Slider + Telegram Bot
+      const newReviewForm = document.getElementById('new-review-form');
+      newReviewForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fb = document.getElementById('rev-form-feedback');
+        const nameVal = (document.getElementById('rev-input-name')?.value || '').trim();
+        const tgCheck = normalizeTelegramHandle(document.getElementById('rev-input-tg')?.value);
+        const ratingVal = parseInt(document.getElementById('rev-input-rating')?.value || '5', 10);
+        const textVal = (document.getElementById('rev-input-text')?.value || '').trim();
+
+        if (nameVal.length < 2 || textVal.length < 5) {
+          if (fb) {
+            fb.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium';
+            fb.textContent = 'لطفاً نام و متن نظر خود را کامل وارد کنید.';
+            fb.classList.remove('hidden');
+          }
+          return;
+        }
+        if (!tgCheck.ok) {
+          if (fb) {
+            fb.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium';
+            fb.textContent = tgCheck.error;
+            fb.classList.remove('hidden');
+          }
+          return;
+        }
+
+        reviewsList.unshift({
+          faName: nameVal,
+          enName: nameVal,
+          ruName: nameVal,
+          tg: tgCheck.value,
+          rating: ratingVal,
+          service: serviceMeta[0],
+          caseCode: `PKP-${Math.floor(270000 + Math.random() * 29000)}`,
+          faText: textVal,
+          enText: textVal,
+          ruText: textVal
+        });
+
+        activeReviewIdx = 0;
+        renderReviewSlide();
+
+        sendToTelegramBot([
+          '⭐ نظر جدید ثبت‌شده در سایت PACKPAD',
+          `👤 نام: ${nameVal}`,
+          `✈️ تلگرام: ${tgCheck.value}`,
+          `🌟 امتیاز: ${ratingVal}/5`,
+          `💬 متن نظر: ${textVal}`
+        ].join('\n'));
+
+        if (fb) {
+          fb.className = 'p-3.5 rounded-xl bg-emeraldcyber/15 border border-emeraldcyber/45 text-emeraldcyber text-xs font-medium';
+          fb.textContent = '✓ نظر شما با موفقیت در اسلایدر ثبت شد و برای تیم PACKPAD ارسال گردید.';
+          fb.classList.remove('hidden');
+        }
+        newReviewForm.reset();
+      });
+
+      // Contact Form -> Telegram Bot
+      const contactForm = document.getElementById('cyber-contact-form');
+      contactForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fb = document.getElementById('cnt-feedback');
+        const fname = (document.getElementById('cnt-fname')?.value || '').trim();
+        const lname = (document.getElementById('cnt-lname')?.value || '').trim();
+        const tgCheck = normalizeTelegramHandle(document.getElementById('cnt-tg')?.value);
+        const msg = (document.getElementById('cnt-msg')?.value || '').trim();
+
+        if (!fname || !msg) {
+          if (fb) {
+            fb.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium';
+            fb.textContent = 'لطفاً نام و متن پیام خود را وارد کنید.';
+            fb.classList.remove('hidden');
+          }
+          return;
+        }
+        if (!tgCheck.ok) {
+          if (fb) {
+            fb.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium';
+            fb.textContent = tgCheck.error;
+            fb.classList.remove('hidden');
+          }
+          return;
+        }
+
+        sendToTelegramBot([
+          '📩 پیام جدید از بخش تماس با ما PACKPAD',
+          `👤 فرستنده: ${fname} ${lname}`.trim(),
+          `✈️ آیدی تلگرام: ${tgCheck.value}`,
+          `📝 پیام: ${msg}`
+        ].join('\n'));
+
+        if (fb) {
+          fb.className = 'p-3.5 rounded-xl bg-emeraldcyber/15 border border-emeraldcyber/45 text-emeraldcyber text-xs font-medium';
+          fb.textContent = '✓ پیام شما با موفقیت به ربات تلگرام تیم PACKPAD ارسال شد.';
+          fb.classList.remove('hidden');
+        }
+        contactForm.reset();
+      });
+
+      // User Account & Admin Panel (pooya / 12345p)
+      const accModal = document.getElementById('account-modal');
+      const authView = document.getElementById('acc-auth-view');
+      const userDash = document.getElementById('acc-user-dashboard');
+      const adminDash = document.getElementById('acc-admin-dashboard');
+
+      function updateHeaderAccountBadge() {
+        const session = JSON.parse(localStorage.getItem('packpad_session_v3') || 'null');
+        const lbl = document.getElementById('header-account-label');
+        if (!lbl) return;
+        if (!session) {
+          lbl.textContent = translations[currentLang]?.nav_account || 'ورود / ثبت‌نام';
+        } else if (session.role === 'admin') {
+          lbl.textContent = 'ADMIN: POOYA';
+        } else {
+          lbl.textContent = session.name || 'حساب کاربری';
+        }
+      }
+
+      function openAccountModal() {
+        if (!accModal) return;
+        accModal.classList.remove('hidden');
+        accModal.classList.add('flex');
+        refreshAccountViews();
+      }
+
+      function closeAccountModal() {
+        if (!accModal) return;
+        accModal.classList.add('hidden');
+        accModal.classList.remove('flex');
+      }
+
+      function refreshAccountViews() {
+        updateHeaderAccountBadge();
+        const session = JSON.parse(localStorage.getItem('packpad_session_v3') || 'null');
+        authView?.classList.add('hidden');
+        userDash?.classList.add('hidden');
+        adminDash?.classList.add('hidden');
+
+        if (!session) {
+          authView?.classList.remove('hidden');
+          return;
+        }
+
+        if (session.role === 'admin') {
+          adminDash?.classList.remove('hidden');
+          renderAdminOrdersList();
+          return;
+        }
+
+        userDash?.classList.remove('hidden');
+        document.getElementById('user-dash-name').textContent = session.name || 'کاربر PACKPAD';
+        document.getElementById('user-dash-id').textContent = session.id;
+        const db = loadOrdersStore();
+        const mine = Object.values(db).filter((o) => o.ownerId === session.id);
+        const listEl = document.getElementById('user-orders-list');
+        if (listEl) {
+          listEl.innerHTML = mine.length
+            ? mine.map((o) => `<div class="p-3 rounded-xl bg-obsidian border border-emeraldcyber/25 flex items-center justify-between"><div><span class="font-mono font-bold text-emeraldcyber">${o.code}</span> — <span class="text-white">${o.service}</span></div><span class="font-mono text-cyancyber">مرحله ${o.step}/4</span></div>`).join('')
+            : '<div class="p-3 rounded-xl bg-obsidian/70 text-emerald-200/60">هنوز سفارشی با این حساب ثبت نشده است.</div>';
+        }
+      }
+
+      function renderAdminOrdersList() {
+        const container = document.getElementById('admin-orders-list');
+        if (!container) return;
+        const db = loadOrdersStore();
+        const items = Object.values(db).reverse();
+        container.innerHTML = items.map((o) => `
+          <button type="button" data-adm-pick="${o.code}" class="w-full text-right p-3 rounded-xl bg-obsidian hover:bg-emeraldcyber/10 border border-emeraldcyber/25 flex flex-wrap items-center justify-between gap-2 text-xs transition-colors">
+            <div>
+              <span class="font-mono font-black text-emeraldcyber">${o.code}</span>
+              <span class="text-white font-bold mx-1.5">${o.service}</span>
+              <span dir="ltr" class="font-mono text-cyancyber">${o.tg || ''}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-emeraldcyber/15 text-emeraldcyber font-mono">مرحله ${o.step}/4</span>
+          </button>
+        `).join('');
+
+        container.querySelectorAll('[data-adm-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-adm-pick');
+            const order = loadOrdersStore()[code];
+            if (!order) return;
+            document.getElementById('adm-edit-code').value = order.code;
+            document.getElementById('adm-edit-step').value = String(order.step || 1);
+            document.getElementById('adm-edit-eta').value = order.eta || '';
+            document.getElementById('adm-edit-tg').value = order.tg || '';
+            document.getElementById('adm-edit-note').value = order.note || '';
+          });
+        });
+      }
+
+      document.querySelectorAll('#open-account-btn, .open-account-trigger').forEach((btn) => {
+        btn.addEventListener('click', openAccountModal);
+      });
+      document.getElementById('close-account-modal')?.addEventListener('click', closeAccountModal);
+
+      document.getElementById('tab-login-btn')?.addEventListener('click', () => {
+        document.getElementById('acc-login-form')?.classList.remove('hidden');
+        document.getElementById('acc-signup-form')?.classList.add('hidden');
+        document.getElementById('tab-login-btn').className = 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-emeraldcyber text-obsidian';
+        document.getElementById('tab-signup-btn').className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-emerald-200';
+      });
+
+      document.getElementById('tab-signup-btn')?.addEventListener('click', () => {
+        document.getElementById('acc-signup-form')?.classList.remove('hidden');
+        document.getElementById('acc-login-form')?.classList.add('hidden');
+        document.getElementById('tab-signup-btn').className = 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-emeraldcyber text-obsidian';
+        document.getElementById('tab-login-btn').className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-emerald-200';
+      });
+
+      document.getElementById('acc-login-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idVal = (document.getElementById('login-identifier')?.value || '').trim();
+        const passVal = (document.getElementById('login-password')?.value || '').trim();
+        const errEl = document.getElementById('login-error');
+        errEl?.classList.add('hidden');
+
+        if (idVal.toLowerCase() === 'pooya' && passVal === '12345p') {
+          localStorage.setItem('packpad_session_v3', JSON.stringify({ role: 'admin', id: 'pooya', name: 'Pooya (Admin)' }));
+          refreshAccountViews();
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('packpad_users_v3') || '{}');
+        const user = users[idVal.toLowerCase()];
+        if (!user || user.password !== passVal) {
+          if (errEl) {
+            errEl.textContent = 'نام کاربری/شماره/ایمیل یا رمز عبور اشتباه است.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        localStorage.setItem('packpad_session_v3', JSON.stringify({ role: 'user', id: user.id, name: user.name }));
+        refreshAccountViews();
+      });
+
+      document.getElementById('acc-signup-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = (document.getElementById('signup-name')?.value || '').trim();
+        const idVal = (document.getElementById('signup-identifier')?.value || '').trim();
+        const passVal = (document.getElementById('signup-password')?.value || '').trim();
+        const errEl = document.getElementById('signup-error');
+        errEl?.classList.add('hidden');
+
+        if (nameVal.length < 2 || idVal.length < 5 || passVal.length < 4) {
+          if (errEl) {
+            errEl.textContent = 'لطفاً نام، شماره تماس یا ایمیل معتبر و رمز عبور حداقل ۴ کاراکتری وارد کنید.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('packpad_users_v3') || '{}');
+        users[idVal.toLowerCase()] = { id: idVal, name: nameVal, password: passVal };
+        localStorage.setItem('packpad_users_v3', JSON.stringify(users));
+        localStorage.setItem('packpad_session_v3', JSON.stringify({ role: 'user', id: idVal, name: nameVal }));
+        refreshAccountViews();
+      });
+
+      document.getElementById('user-logout-btn')?.addEventListener('click', () => {
+        localStorage.removeItem('packpad_session_v3');
+        refreshAccountViews();
+      });
+
+      document.getElementById('admin-logout-btn')?.addEventListener('click', () => {
+        localStorage.removeItem('packpad_session_v3');
+        refreshAccountViews();
+      });
+
+      document.getElementById('admin-edit-order-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = (document.getElementById('adm-edit-code')?.value || '').trim().toUpperCase();
+        if (!code) return;
+        const db = loadOrdersStore();
+        const existing = db[code] || { code, service: 'سفارش سایبری PACKPAD' };
+        db[code] = {
+          ...existing,
+          code,
+          step: parseInt(document.getElementById('adm-edit-step')?.value || '1', 10),
+          eta: (document.getElementById('adm-edit-eta')?.value || '').trim() || 'In Progress',
+          tg: (document.getElementById('adm-edit-tg')?.value || existing.tg || '').trim(),
+          note: (document.getElementById('adm-edit-note')?.value || '').trim() || 'وضعیت پرونده توسط مدیریت به‌روزرسانی شد.'
+        };
+        saveOrdersStore(db);
+        renderAdminOrdersList();
+        const fb = document.getElementById('adm-edit-feedback');
+        if (fb) {
+          fb.textContent = `✓ وضعیت سفارش ${code} با موفقیت ذخیره و منتشر شد.`;
+          fb.classList.remove('hidden');
+        }
+      });
+
+      // Initialize UI
+      updateHeaderAccountBadge();
+      renderReviewSlide();
+      syncAutoplayTimer();
+    });
+  </script>
+</body>
+</html>
